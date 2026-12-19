@@ -4,28 +4,98 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YouTube Trend Radar + Gemini Studio</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f6f1fa;
-      --bg-grad: linear-gradient(135deg, #f7f0fc 0%, #fff7f1 55%, #f2efff 100%);
+      --bg: #f4eef8;
+      --bg-grad: linear-gradient(160deg, #f3ebfa 0%, #faf5f0 45%, #eee9f8 100%);
+      --sidebar-bg: rgba(255, 255, 255, 0.88);
       --card: #ffffff;
-      --card-soft: #faf7ff;
-      --text: #322842;
-      --muted: #6f6282;
-      --accent: #8b5cf6;
-      --accent-dark: #6d28d9;
+      --card-soft: #f8f5fc;
+      --source-bg: linear-gradient(135deg, #ebe6fa 0%, #f7eef9 100%);
+      --text: #2d243b;
+      --muted: #6c6180;
+      --accent: #7c3aed;
+      --accent-2: #c026d3;
+      --accent-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);
       --accent-soft: #ede9fe;
-      --pink: #f472b6;
+      --pink: #ec4899;
       --pink-soft: #fce7f3;
-      --mint: #10b981;
+      --mint: #059669;
       --mint-soft: #d1fae5;
-      --amber: #d97706;
+      --amber: #b45309;
       --amber-soft: #fef3c7;
       --danger: #dc2626;
       --danger-soft: #fee2e2;
-      --border: #e7dcf5;
-      --shadow: 0 10px 30px rgba(96, 65, 148, 0.08);
-      --radius: 18px;
+      --border: #e4daf2;
+      --shadow: 0 12px 32px rgba(76, 48, 128, 0.08);
+      --radius: 20px;
+    }
+
+
+    body[data-theme="dark"] {
+      --bg: #14101d;
+      --bg-grad: linear-gradient(160deg, #151021 0%, #1b1529 50%, #120f1a 100%);
+      --sidebar-bg: rgba(26, 20, 40, 0.92);
+      --card: #1f1830;
+      --card-soft: #271f3b;
+      --source-bg: linear-gradient(135deg, #2a2042 0%, #342246 100%);
+      --text: #f3eefc;
+      --muted: #b2a6c9;
+      --accent: #a78bfa;
+      --accent-2: #e879f9;
+      --accent-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);
+      --accent-soft: #31254d;
+      --pink: #f472b6;
+      --pink-soft: #421d36;
+      --mint: #34d399;
+      --mint-soft: #14382f;
+      --amber: #fbbf24;
+      --amber-soft: #3d2f12;
+      --danger: #f87171;
+      --danger-soft: #421c22;
+      --border: #362952;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    body[data-theme="dark"] input[type="text"],
+    body[data-theme="dark"] input[type="password"],
+    body[data-theme="dark"] input[type="date"],
+    body[data-theme="dark"] input[type="url"],
+    body[data-theme="dark"] select,
+    body[data-theme="dark"] textarea {
+      background: #171224;
+      color: #f3eefc;
+    }
+    body[data-theme="dark"] .mobile-header,
+    body[data-theme="dark"] nav.bottom-nav {
+      background: rgba(26, 20, 40, 0.96);
+    }
+    body[data-theme="dark"] .thumb-preview {
+      background: linear-gradient(135deg, #2e224d, #421d36);
+      border-color: #6d28d9;
+    }
+    body[data-theme="dark"] .thumb-preview .thumb-text {
+      color: #f5d0fe;
+    }
+    body[data-theme="dark"] .code-inline {
+      background: #2f234a;
+      color: #e9d5ff;
+    }
+    .thumb-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+    }
+    .source-thumb {
+      width: 112px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     * { box-sizing: border-box; }
@@ -37,68 +107,161 @@
       min-height: 100vh;
     }
 
-    .app {
-      max-width: 1180px;
+    .layout {
+      display: flex;
+      min-height: 100vh;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 16px;
     }
 
-    header.topbar {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px 20px;
-      box-shadow: var(--shadow);
+    /* Боковое меню (desktop) */
+    aside.sidebar {
+      width: 250px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      color: var(--accent-dark);
+    .logo-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      padding: 6px 10px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
     }
-    .brand p {
-      margin: 4px 0 0;
-      font-size: 0.86rem;
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.25);
+    }
+    .logo-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .logo-sub {
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
-    .nav {
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
+      transition: 0.18s;
+    }
+    .nav-btn:hover {
+      background: var(--card-soft);
+      border-color: var(--border);
+    }
+    .nav-btn.active {
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(124, 58, 237, 0.25);
     }
 
-    .tab-btn {
-      border: 1px solid var(--border);
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 14px;
       background: var(--card-soft);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-      transition: 0.2s;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
     }
-    .tab-btn:hover { background: var(--accent-soft); }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.28);
+
+    /* Основной контент */
+    main.content {
+      flex: 1;
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .mobile-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
 
     .section { display: none; }
     .section.active { display: block; }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .page-head h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--text);
+    }
+    .page-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Переключатель режимов внутри Студии */
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .mode-btn.active {
+      background: #4f46e5;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
 
     .card {
       background: var(--card);
@@ -109,9 +272,13 @@
       margin-bottom: 16px;
     }
 
-    .card h2, .card h3 {
-      margin-top: 0;
-      color: var(--text);
+    .source-card {
+      background: var(--source-bg);
+      border: 1px solid #d9cef4;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(109, 40, 217, 0.08);
     }
 
     .grid-2 {
@@ -134,7 +301,7 @@
 
     label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--muted);
       margin-bottom: 5px;
@@ -158,34 +325,34 @@
     }
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
     }
-    textarea { min-height: 76px; resize: vertical; }
 
     .btn {
       border: none;
       border-radius: 12px;
       padding: 10px 16px;
-      font-weight: 600;
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: 0.2s;
+      transition: 0.18s;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #8b5cf6, #d946ef);
+      background: var(--accent-grad);
       color: #fff;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);
     }
     .btn-primary:hover { filter: brightness(1.05); }
+    .btn-indigo {
+      background: #4338ca;
+      color: #fff;
+    }
     .btn-soft {
       background: var(--accent-soft);
-      color: var(--accent-dark);
-    }
-    .btn-pink {
-      background: var(--pink-soft);
-      color: #be185d;
+      color: #5b21b6;
     }
     .btn-danger {
       background: var(--danger-soft);
@@ -193,11 +360,11 @@
     }
     .btn-mint {
       background: var(--mint-soft);
-      color: #065f46;
+      color: var(--mint);
     }
     .btn-sm {
       padding: 6px 11px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       border-radius: 10px;
     }
 
@@ -205,29 +372,32 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 10px 0;
+      margin: 10px 0 14px;
     }
     .chip {
       background: var(--card-soft);
       border: 1px solid var(--border);
-      color: var(--accent-dark);
+      color: #5b21b6;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
     .chip:hover { background: var(--accent-soft); }
 
     .badge {
-      display: inline-block;
-      padding: 3px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       background: var(--accent-soft);
-      color: var(--accent-dark);
+      color: #5b21b6;
     }
+    .badge.source { background: #e0e7ff; color: #3730a3; }
     .badge.outlier { background: var(--amber-soft); color: var(--amber); }
     .badge.shorts { background: var(--pink-soft); color: #be185d; }
     .badge.long { background: var(--mint-soft); color: #065f46; }
@@ -239,30 +409,19 @@
       margin-bottom: 14px;
       border: 1px solid transparent;
     }
-    .banner.warn {
-      background: var(--amber-soft);
-      border-color: #fcd34d;
-      color: #92400e;
-    }
-    .banner.error {
-      background: var(--danger-soft);
-      border-color: #fca5a5;
-      color: #991b1b;
-    }
-    .banner.ok {
-      background: var(--mint-soft);
-      border-color: #6ee7b7;
-      color: #065f46;
-    }
+    .banner.warn { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
+    .banner.error { background: var(--danger-soft); border-color: #fca5a5; color: #991b1b; }
+    .banner.ok { background: var(--mint-soft); border-color: #6ee7b7; color: #065f46; }
 
     .video-card {
-      background: var(--card-soft);
+      background: #fff;
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      box-shadow: 0 4px 14px rgba(76, 48, 128, 0.05);
     }
     .video-title {
       font-weight: 700;
@@ -276,22 +435,67 @@
 
     .option-card {
       background: var(--card-soft);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 11px 13px;
-      margin-bottom: 8px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
       cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: 0.15s;
     }
     .option-card.selected {
       border-color: var(--accent);
-      background: var(--accent-soft);
+      background: #f3e8ff;
+    }
+    .radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #b4a4d0;
+      margin-top: 2px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .option-card.selected .radio-dot {
+      border-color: var(--accent);
+    }
+    .option-card.selected .radio-dot::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .thumb-preview {
+      background: linear-gradient(135deg, #ede9fe, #fce7f3);
+      border: 1px dashed #c4b5fd;
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .thumb-preview .label-top {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .thumb-preview .thumb-text {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #2e1065;
     }
 
     .checklist-item {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 0;
+      padding: 5px 0;
       font-size: 0.9rem;
     }
     .checklist-item input[type="checkbox"] {
@@ -310,11 +514,11 @@
     }
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      background: var(--accent-grad);
       transition: width 0.25s;
     }
 
-    .muted { color: var(--muted); font-size: 0.85rem; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
     .hidden { display: none !important; }
     .mt-8 { margin-top: 8px; }
     .mt-12 { margin-top: 12px; }
@@ -325,209 +529,352 @@
       border-radius: 6px;
       font-size: 0.84em;
     }
+
+    /* Нижняя навигация на мобильных */
+    nav.bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
+      justify-content: space-around;
+    }
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .bnav-btn span.ico { font-size: 1.15rem; }
+    .bnav-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+    @media (max-width: 820px) {
+      aside.sidebar { display: none; }
+      .mobile-header { display: flex; }
+      nav.bottom-nav { display: flex; }
+      main.content { padding: 14px 12px 84px; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <h1>✨ Creative Content Planner &amp; Trend Radar</h1>
-        <p>YouTube Data API v3 + Gemini Studio (актуальные модели декабря 2026)</p>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="logo-box">
+        <div class="logo-icon">✨</div>
+        <div>
+          <div class="logo-title">Creative Studio</div>
+          <div class="logo-sub">Trend Radar &amp; Planner</div>
+        </div>
       </div>
-      <nav class="nav">
-        <button class="tab-btn active" data-tab="radar">Радар трендов</button>
-        <button class="tab-btn" data-tab="studio">Gemini Студия</button>
-        <button class="tab-btn" data-tab="planner">Мой планер</button>
-        <button class="tab-btn" data-tab="refs">Копилка ссылок</button>
-        <button class="tab-btn" data-tab="settings">Настройки API</button>
-      </nav>
-    </header>
+      <button class="nav-btn active" data-tab="radar">🔥 Радар трендов</button>
+      <button class="nav-btn" data-tab="studio">🪄 Gemini Студия</button>
+      <button class="nav-btn" data-tab="planner">📅 Мой планер</button>
+      <button class="nav-btn" data-tab="refs">📌 Копилка ссылок</button>
+      <button class="nav-btn" data-tab="settings">⚙️ Настройки API</button>
 
-    <section id="tab-radar" class="section active">
-      <div class="card">
-        <h2>🔥 Поиск залетевших роликов на YouTube</h2>
-        <div class="chip-wrap">
-          <button class="chip preset-btn" data-q="поделки из фоамирана">поделки из фоамирана</button>
-          <button class="chip preset-btn" data-q="шейкер открытка своими руками">шейкер открытка</button>
-          <button class="chip preset-btn" data-q="синельная проволока декор">синельная проволока декор</button>
-          <button class="chip preset-btn" data-q="уютный декор DIY">уютный декор DIY</button>
-          <button class="chip preset-btn" data-q="The Sims 4 build">The Sims 4 build</button>
+
+      <div class="sidebar-footer" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="row" style="gap:6px;">
+          <button id="btnThemeToggle" class="btn btn-soft btn-sm" style="flex:1;justify-content:center;">🌙 Dark</button>
+          <button id="btnLangToggle" class="btn btn-soft btn-sm" style="flex:1;justify-content:center;">EN / RU</button>
         </div>
+        <div>
+          <span data-i18n="model_default">Модель по умолчанию:</span><br/>
+          <strong id="sidebarModelName">gemini-3.8-flash</strong>
+        </div>
+      </div>
+    </aside>
 
-        <div class="grid-3">
+    <main class="content">
+      <div class="mobile-header">
+        <div class="row" style="gap:8px;">
+          <div class="logo-icon" style="width:32px;height:32px;font-size:0.95rem;">✨</div>
           <div>
-            <label for="searchQuery">Поисковый запрос / ниша</label>
-            <input id="searchQuery" type="text" placeholder="Например: поделки из фоамирана" value="поделки из фоамирана" />
-          </div>
-          <div>
-            <label for="searchDays">Период</label>
-            <select id="searchDays">
-              <option value="7">Последние 7 дней</option>
-              <option value="14" selected>Последние 14 дней</option>
-              <option value="30">Последние 30 дней</option>
-            </select>
-          </div>
-          <div>
-            <label for="formatFilter">Формат</label>
-            <select id="formatFilter">
-              <option value="all">Все ролики</option>
-              <option value="shorts">Shorts (короткие)</option>
-              <option value="long">Длинные видео</option>
-            </select>
+            <div class="logo-title">Creative Studio</div>
+            <div class="logo-sub">Trend Radar + Gemini</div>
           </div>
         </div>
-
-        <div class="row mt-12">
-          <button id="btnSearchYT" class="btn btn-primary">🔍 Найти тренды</button>
-          <span id="radarStatus" class="muted"></span>
+        <div class="row" style="gap:6px;">
+          <button id="btnThemeToggleMobile" class="btn btn-soft btn-sm">🌙</button>
+          <button id="btnLangToggleMobile" class="btn btn-soft btn-sm">EN</button>
+          <button class="btn btn-soft btn-sm" onclick="switchTab('settings')">⚙️ API</button>
         </div>
       </div>
 
-      <div class="card">
-        <h3>➕ Добавить свой ролик или ссылку вручную</h3>
-        <div class="grid-3">
+      <!-- РАДАР ТРЕНДОВ -->
+      <section id="tab-radar" class="section active">
+        <div class="page-head">
           <div>
-            <label for="manualTitle">Название ролика / идеи</label>
-            <input id="manualTitle" type="text" placeholder="Например: Шейкер-открытка с пайетками за 5 минут" />
-          </div>
-          <div>
-            <label for="manualUrl">Ссылка на YouTube (необязательно)</label>
-            <input id="manualUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." />
-          </div>
-          <div style="display:flex;align-items:flex-end;">
-            <button id="btnAddManual" class="btn btn-soft" style="width:100%;justify-content:center;">Добавить в студию</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="radarResults" class="grid-3"></div>
-    </section>
-
-    <section id="tab-studio" class="section">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <h2 style="margin-bottom:4px;">🪄 Gemini Контент-Студия</h2>
-            <div class="muted">Модель: <span id="activeModelBadge" class="badge">gemini-3.8-flash</span></div>
-          </div>
-          <button id="btnOpenSettingsFromStudio" class="btn btn-soft btn-sm">⚙️ Настройки API</button>
-        </div>
-
-        <div id="studioSourceBox" class="video-card mt-12">
-          <div class="muted">Выбранный ролик-источник:</div>
-          <div id="studioSourceTitle" class="video-title">Не выбран — выбери ролик в «Радаре трендов» или введи вручную</div>
-          <div id="studioSourceMeta" class="meta"></div>
-        </div>
-
-        <div class="grid-3 mt-12">
-          <div>
-            <label for="targetFormat">Формат для переработки</label>
-            <select id="targetFormat">
-              <option value="Shorts / Reels / TikTok (до 60 сек)">Shorts / Reels / TikTok</option>
-              <option value="Длинное видео YouTube (5–10 мин)">Длинное видео YouTube</option>
-              <option value="Пин для Pinterest + пост в Telegram">Pinterest + Telegram</option>
-            </select>
-          </div>
-          <div>
-            <label for="targetNiche">Уточнение стиля / ниши</label>
-            <input id="targetNiche" type="text" placeholder="Пастельный DIY, фоамиран, уютный крафт..." />
-          </div>
-          <div style="display:flex;align-items:flex-end;gap:8px;">
-            <button id="btnGeneratePack" class="btn btn-primary" style="flex:1;justify-content:center;">✨ Переработать через Gemini</button>
+            <h1>🔥 Радар трендов YouTube</h1>
+            <p>Находи ролики, которые «выстрелили» выше числа подписчиков канала</p>
           </div>
         </div>
 
-        <div class="row mt-12">
-          <button id="btnGenerateIdeas" class="btn btn-pink">💡 Сгенерировать 5 своих идей с нуля</button>
-        </div>
-
-        <div id="studioAlert" class="hidden mt-12"></div>
-        <div id="studioOutput" class="mt-12"></div>
-      </div>
-    </section>
-
-    <section id="tab-planner" class="section">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <h2 style="margin:0;">📅 Мой планер публикаций</h2>
-          <button id="btnAddEmptyProject" class="btn btn-soft btn-sm">➕ Новый проект</button>
-        </div>
-        <p class="muted">Отмечай этапы — прогресс пересчитывается автоматически и сохраняется в браузере.</p>
-        <div id="plannerList" class="grid-2 mt-12"></div>
-      </div>
-    </section>
-
-    <section id="tab-refs" class="section">
-      <div class="card">
-        <h2>📌 Копилка референсов и идей</h2>
-        <div class="grid-3">
-          <div>
-            <label for="refTitle">Название</label>
-            <input id="refTitle" type="text" placeholder="Идея / заголовок" />
+        <div class="card">
+          <div class="chip-wrap">
+            <button class="chip preset-btn" data-q="поделки из фоамирана">поделки из фоамирана</button>
+            <button class="chip preset-btn" data-q="шейкер открытка своими руками">шейкер открытка</button>
+            <button class="chip preset-btn" data-q="синельная проволока декор">синельная проволока декор</button>
+            <button class="chip preset-btn" data-q="уютный декор DIY">уютный декор DIY</button>
+            <button class="chip preset-btn" data-q="The Sims 4 build">The Sims 4 build</button>
           </div>
-          <div>
-            <label for="refUrl">Ссылка</label>
-            <input id="refUrl" type="url" placeholder="https://youtube.com/..." />
-          </div>
-          <div>
-            <label for="refTag">Тег</label>
-            <input id="refTag" type="text" placeholder="сильный хук, фоамиран, декор..." />
-          </div>
-        </div>
-        <button id="btnAddRef" class="btn btn-primary mt-12">Сохранить в копилку</button>
-      </div>
-      <div id="refsList" class="grid-2"></div>
-    </section>
 
-    <section id="tab-settings" class="section">
-      <div class="card">
-        <h2>⚙️ Настройки API и данных</h2>
-        <p class="muted">Ключи хранятся только в <span class="code-inline">localStorage</span> твоего браузера и никуда не отправляются, кроме прямых запросов к Google API.</p>
-
-        <div class="grid-2">
-          <div>
-            <label for="ytApiKey">YouTube Data API v3 Key</label>
-            <input id="ytApiKey" type="password" placeholder="AIza..." />
-            <div class="muted mt-8">Google Cloud Console → APIs &amp; Services → Credentials (Public data)</div>
+          <div class="grid-3">
+            <div>
+              <label for="searchQuery">Поисковый запрос / ниша</label>
+              <input id="searchQuery" type="text" placeholder="Например: поделки из фоамирана" value="поделки из фоамирана" />
+            </div>
+            <div>
+              <label for="searchDays">Период</label>
+              <select id="searchDays">
+                <option value="7">Последние 7 дней</option>
+                <option value="14" selected>Последние 14 дней</option>
+                <option value="30">Последние 30 дней</option>
+              </select>
+            </div>
+            <div>
+              <label for="formatFilter">Формат</label>
+              <select id="formatFilter">
+                <option value="all">Все ролики</option>
+                <option value="shorts">Shorts (короткие)</option>
+                <option value="long">Длинные видео</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label for="geminiApiKey">Gemini API Key (Google AI Studio)</label>
-            <input id="geminiApiKey" type="password" placeholder="AIza..." />
-            <div class="muted mt-8">Создать бесплатно: aistudio.google.com → Get API key</div>
+
+          <div class="row mt-12">
+            <button id="btnSearchYT" class="btn btn-primary">🔍 Найти тренды</button>
+            <span id="radarStatus" class="muted"></span>
           </div>
         </div>
 
-        <div class="grid-2 mt-12">
+        <div class="card">
+          <h3 style="margin-top:0;">➕ Добавить свой ролик или ссылку вручную</h3>
+          <div class="grid-3">
+            <div>
+              <label for="manualTitle">Название ролика / идеи</label>
+              <input id="manualTitle" type="text" placeholder="Например: Шейкер-открытка за 5 минут" />
+            </div>
+            <div>
+              <label for="manualUrl">Ссылка на YouTube (необязательно)</label>
+              <input id="manualUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button id="btnAddManual" class="btn btn-soft" style="width:100%;justify-content:center;">Добавить в студию</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="radarResults" class="grid-3"></div>
+      </section>
+
+      <!-- GEMINI СТУДИЯ -->
+      <section id="tab-studio" class="section">
+        <div class="page-head">
           <div>
-            <label for="geminiModel">Модель Gemini API (декабрь 2026)</label>
-            <select id="geminiModel">
-              <option value="gemini-3.8-flash">gemini-3.8-flash (рекомендуемая, GA, Free Tier)</option>
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen (новая, Gemini 4, Free Tier)</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (быстрая и лёгкая)</option>
-              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (ультрабыстрая)</option>
-            </select>
+            <h1>🪄 Gemini Студия</h1>
+            <p>Превращайте трендовые видео в уникальные сценарии или генерируйте свежие идеи с нуля.</p>
           </div>
-          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
-            <button id="btnSaveSettings" class="btn btn-primary">💾 Сохранить ключи</button>
-            <button id="btnResetDemo" class="btn btn-danger">Сбросить демо-данные</button>
+          <div class="mode-switch">
+            <button id="modeRewrite" class="mode-btn active">Переработка ролика</button>
+            <button id="modeIdeas" class="mode-btn">Генерация идей</button>
           </div>
         </div>
 
-        <div id="settingsStatus" class="hidden mt-12"></div>
-      </div>
+        <div id="studioRewritePane">
+          <div class="source-card">
+            <div class="row" style="gap:8px;margin-bottom:8px;">
+              <span class="badge source">Ролик-источник</span>
+              <span id="studioOutlierBadge" class="badge outlier">🔥 Outlier 1.0x</span>
+              <span id="studioFormatBadge" class="badge shorts">Shorts</span>
+              <span id="activeModelBadge" class="badge" style="margin-left:auto;">gemini-3.8-flash</span>
+            </div>
+            <div class="row" style="gap:12px;align-items:center;">
+              <img id="studioSourceThumb" class="source-thumb hidden" alt="" />
+              <div style="flex:1;min-width:0;">
+                <div id="studioSourceTitle" class="video-title" style="font-size:1.1rem;">Не выбран — выбери ролик в «Радаре трендов»</div>
+                              </div>
+            </div>
+            <div id="studioSourceMeta" class="meta mt-8"></div>
 
-      <div class="card">
-        <h3>📦 Экспорт / Импорт данных (JSON)</h3>
-        <div class="row">
-          <button id="btnExportJson" class="btn btn-soft">⬇️ Скачать резервную копию JSON</button>
-          <label class="btn btn-mint" style="margin:0;cursor:pointer;">
-            ⬆️ Импортировать JSON
-            <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
-          </label>
+            <div class="row mt-12">
+              <select id="targetFormat" style="width:auto;min-width:200px;">
+                <option value="Shorts / Reels / TikTok (до 60 сек)">Формат: Shorts / Reels</option>
+                <option value="Длинное видео YouTube (5–10 мин)">Формат: Длинное видео</option>
+                <option value="Пин для Pinterest + пост в Telegram">Формат: Pinterest + Telegram</option>
+              </select>
+              <input id="targetNiche" type="text" style="flex:1;min-width:180px;" placeholder="Уточнение ниши (фоамиран, шейкер-открытки, DIY...)" />
+              <button id="btnGeneratePack" class="btn btn-primary">✨ Сгенерировать контент-пакет</button>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+
+        <div id="studioIdeasPane" class="hidden">
+          <div class="source-card">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <span class="badge source">Генерация с нуля</span>
+              <span id="activeModelBadge2" class="badge">gemini-3.8-flash</span>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label for="ideaNiche">Ваша творческая ниша</label>
+                <input id="ideaNiche" type="text" value="поделки из фоамирана, шейкер-открытки, синельная проволока" />
+              </div>
+              <div>
+                <label for="ideaFormat">Формат роликов</label>
+                <select id="ideaFormat">
+                  <option value="Shorts / Reels / TikTok">Shorts / Reels / TikTok</option>
+                  <option value="Длинное видео YouTube">Длинное видео YouTube</option>
+                  <option value="Pinterest + Telegram">Pinterest + Telegram</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button id="btnGenerateIdeas" class="btn btn-primary" style="width:100%;justify-content:center;">💡 Сгенерировать 5 идей</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="studioAlert" class="hidden"></div>
+        <div id="studioOutput"></div>
+      </section>
+
+      <!-- МОЙ ПЛАНЕР -->
+      <section id="tab-planner" class="section">
+        <div class="page-head">
+          <div>
+            <h1>📅 Мой планер</h1>
+            <p>Отмечай этапы работы — прогресс считается автоматически и сохраняется локально.</p>
+          </div>
+          <button id="btnAddEmptyProject" class="btn btn-indigo btn-sm">➕ Новый проект</button>
+        </div>
+        <div id="plannerList" class="grid-2"></div>
+      </section>
+
+      <!-- КОПИЛКА ССЫЛОК -->
+      <section id="tab-refs" class="section">
+        <div class="page-head">
+          <div>
+            <h1>📌 Копилка ссылок</h1>
+            <p>Сохраняй удачные ролики, хуки и визуальные референсы.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="grid-3">
+            <div>
+              <label for="refTitle">Название</label>
+              <input id="refTitle" type="text" placeholder="Идея / заголовок" />
+            </div>
+            <div>
+              <label for="refUrl">Ссылка</label>
+              <input id="refUrl" type="url" placeholder="https://youtube.com/..." />
+            </div>
+            <div>
+              <label for="refTag">Тег</label>
+              <input id="refTag" type="text" placeholder="сильный хук, фоамиран, декор..." />
+            </div>
+          </div>
+          <button id="btnAddRef" class="btn btn-primary mt-12">Сохранить в копилку</button>
+        </div>
+        <div id="refsList" class="grid-2"></div>
+      </section>
+
+      <!-- НАСТРОЙКИ API -->
+      <section id="tab-settings" class="section">
+        <div class="page-head">
+          <div>
+            <h1>⚙️ Настройки API</h1>
+            <p>Ключи хранятся только в <span class="code-inline">localStorage</span> твоего устройства.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="grid-2">
+            <div>
+              <label for="ytApiKey">YouTube Data API v3 Key</label>
+              <input id="ytApiKey" type="password" placeholder="AIza..." />
+              <div class="muted mt-8">Google Cloud Console → APIs &amp; Services → Credentials (Public data)</div>
+            </div>
+            <div>
+              <label for="geminiApiKey">Gemini API Key (Google AI Studio)</label>
+              <input id="geminiApiKey" type="password" placeholder="AIza..." />
+              <div class="muted mt-8">Создать бесплатно: aistudio.google.com → Get API key</div>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-12">
+            <div>
+              <label for="geminiModel">Модель Gemini API (декабрь 2026)</label>
+              <select id="geminiModel">
+                <option value="gemini-3.8-flash">gemini-3.8-flash (рекомендуемая, GA, Free Tier)</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen (новая, Gemini 4, Free Tier)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (быстрая и лёгкая)</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (ультрабыстрая)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <button id="btnSaveSettings" class="btn btn-primary">💾 Сохранить ключи</button>
+              <button id="btnResetDemo" class="btn btn-danger">Сбросить демо-данные</button>
+            </div>
+          </div>
+
+
+          <div class="grid-2 mt-12">
+            <div>
+              <label for="themeSelect" data-i18n="theme_label">Тема оформления (Telegram Mini App)</label>
+              <select id="themeSelect">
+                <option value="auto">Auto (Telegram Theme)</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+            <div>
+              <label for="langSelect" data-i18n="lang_label">Язык интерфейса / UI Language</label>
+              <select id="langSelect">
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="settingsStatus" class="hidden mt-12"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">📦 Экспорт / Импорт данных (JSON)</h3>
+          <div class="row">
+            <button id="btnExportJson" class="btn btn-soft">⬇️ Скачать резервную копию JSON</button>
+            <label class="btn btn-mint" style="margin:0;cursor:pointer;">
+              ⬆️ Импортировать JSON
+              <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <!-- Нижнее меню для смартфонов и планшетов -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-tab="radar"><span class="ico">🔥</span>Радар</button>
+    <button class="bnav-btn" data-tab="studio"><span class="ico">🪄</span>Студия</button>
+    <button class="bnav-btn" data-tab="planner"><span class="ico">📅</span>Планер</button>
+    <button class="bnav-btn" data-tab="refs"><span class="ico">📌</span>Копилка</button>
+    <button class="bnav-btn" data-tab="settings"><span class="ico">⚙️</span>API</button>
+  </nav>
 
   <script>
     const STORAGE_KEY = "creative_trend_radar_v2";
@@ -573,7 +920,9 @@
       settings: {
         ytApiKey: "",
         geminiApiKey: "",
-        geminiModel: "gemini-3.8-flash"
+        geminiModel: "gemini-3.8-flash",
+        theme: "auto",
+        lang: "ru"
       },
       videos: [...DEMO_VIDEOS],
       selectedVideo: DEMO_VIDEOS[0],
@@ -600,6 +949,73 @@
       ]
     };
 
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch {}
+    }
+
+    const I18N = {
+      ru: {
+        model_default: "Модель по умолчанию:",
+        theme_label: "Тема оформления (Telegram Mini App)",
+        lang_label: "Язык интерфейса / UI Language",
+        no_video: "Не выбран — выбери ролик в «Радаре трендов»",
+        saved: "Настройки сохранены ✓ Модель: ",
+        reset_done: "Демо-данные сброшены (ключи API сохранены)."
+      },
+      en: {
+        model_default: "Default model:",
+        theme_label: "Theme (Telegram Mini App)",
+        lang_label: "Interface language",
+        no_video: "Not selected — pick a video in Trend Radar",
+        saved: "Settings saved ✓ Model: ",
+        reset_done: "Demo data reset (API keys kept)."
+      }
+    };
+
+    function getLang() {
+      return state.settings.lang === "en" ? "en" : "ru";
+    }
+
+    function applyTheme() {
+      const mode = state.settings.theme || "auto";
+      let isDark = false;
+      if (mode === "dark") isDark = true;
+      else if (mode === "light") isDark = false;
+      else if (tg && tg.colorScheme === "dark") isDark = true;
+      else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) isDark = true;
+      document.body.setAttribute("data-theme", isDark ? "dark" : "light");
+      const label = isDark ? "☀️ Light" : "🌙 Dark";
+      const t1 = document.getElementById("btnThemeToggle");
+      const t2 = document.getElementById("btnThemeToggleMobile");
+      if (t1) t1.textContent = label;
+      if (t2) t2.textContent = isDark ? "☀️" : "🌙";
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      document.documentElement.lang = lang;
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      const l1 = document.getElementById("btnLangToggle");
+      const l2 = document.getElementById("btnLangToggleMobile");
+      if (l1) l1.textContent = lang === "ru" ? "EN" : "RU";
+      if (l2) l2.textContent = lang === "ru" ? "EN" : "RU";
+    }
+
+    if (tg && tg.onEvent) {
+      tg.onEvent("themeChanged", () => {
+        if ((state.settings.theme || "auto") === "auto") applyTheme();
+      });
+    }
+
     let state = loadState();
 
     function loadState() {
@@ -610,10 +1026,7 @@
         return {
           ...structuredClone(defaultState),
           ...parsed,
-          settings: {
-            ...defaultState.settings,
-            ...(parsed.settings || {})
-          }
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) }
         };
       } catch {
         return structuredClone(defaultState);
@@ -636,15 +1049,30 @@
       return String(n || 0);
     }
 
-    function switchTab(name) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    window.switchTab = function(name) {
+      document.querySelectorAll(".nav-btn, .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + name));
-    }
-    document.querySelectorAll(".tab-btn").forEach(btn => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    document.querySelectorAll(".nav-btn, .bnav-btn").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
-    document.getElementById("btnOpenSettingsFromStudio").addEventListener("click", () => switchTab("settings"));
 
+    // Переключатель режимов в Студии
+    document.getElementById("modeRewrite").addEventListener("click", () => {
+      document.getElementById("modeRewrite").classList.add("active");
+      document.getElementById("modeIdeas").classList.remove("active");
+      document.getElementById("studioRewritePane").classList.remove("hidden");
+      document.getElementById("studioIdeasPane").classList.add("hidden");
+    });
+    document.getElementById("modeIdeas").addEventListener("click", () => {
+      document.getElementById("modeIdeas").classList.add("active");
+      document.getElementById("modeRewrite").classList.remove("active");
+      document.getElementById("studioIdeasPane").classList.remove("hidden");
+      document.getElementById("studioRewritePane").classList.add("hidden");
+    });
+
+    // Пресеты
     document.querySelectorAll(".preset-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.getElementById("searchQuery").value = btn.dataset.q;
@@ -656,14 +1084,13 @@
       const container = document.getElementById("radarResults");
       const filter = document.getElementById("formatFilter").value;
       const list = state.videos.filter(v => filter === "all" || v.format === filter);
-
       if (!list.length) {
         container.innerHTML = `<div class="card muted">Нет роликов под выбранный фильтр.</div>`;
         return;
       }
-
       container.innerHTML = list.map(v => `
         <div class="video-card">
+          ${v.thumbnail ? `<img class="thumb-img" src="${esc(v.thumbnail)}" alt="" loading="lazy" />` : ""}
           <div class="row" style="gap:6px;">
             <span class="badge outlier">🔥 Outlier ${Number(v.outlier || 1).toFixed(1)}x</span>
             <span class="badge ${v.format === "shorts" ? "shorts" : "long"}">${v.format === "shorts" ? "Shorts" : "Длинное"}</span>
@@ -713,23 +1140,19 @@
       const days = Number(document.getElementById("searchDays").value || 14);
       const status = document.getElementById("radarStatus");
       const key = state.settings.ytApiKey.trim();
-
       if (!q) return;
       if (!key) {
-        status.textContent = "Ключ YouTube API не указан — показана демо-база. Добавь ключ в «Настройки API».";
+        status.textContent = "Ключ YouTube API не указан — показана демо-база.";
         state.videos = [...DEMO_VIDEOS];
         renderRadar();
         return;
       }
-
       status.textContent = "Ищу свежие тренды на YouTube...";
       try {
         const after = new Date(Date.now() - days * 86400000).toISOString();
-        const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=12&publishedAfter=${encodeURIComponent(after)}&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`;
-        const sr = await fetch(searchUrl);
+        const sr = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=12&publishedAfter=${encodeURIComponent(after)}&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);
         const sd = await sr.json();
         if (!sr.ok) throw new Error(sd?.error?.message || `YouTube HTTP ${sr.status}`);
-
         const videoIds = (sd.items || []).map(i => i.id?.videoId).filter(Boolean);
         if (!videoIds.length) {
           state.videos = [];
@@ -737,21 +1160,16 @@
           status.textContent = "По этому запросу свежих роликов не найдено.";
           return;
         }
-
         const vr = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${videoIds.join(",")}&key=${encodeURIComponent(key)}`);
         const vd = await vr.json();
         if (!vr.ok) throw new Error(vd?.error?.message || `Videos HTTP ${vr.status}`);
-
         const channelIds = [...new Set((vd.items || []).map(v => v.snippet?.channelId).filter(Boolean))];
         const subsMap = {};
         if (channelIds.length) {
           const cr = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${channelIds.join(",")}&key=${encodeURIComponent(key)}`);
           const cd = await cr.json();
-          if (cr.ok && cd.items) {
-            cd.items.forEach(c => { subsMap[c.id] = Number(c.statistics?.subscriberCount || 0); });
-          }
+          if (cr.ok && cd.items) cd.items.forEach(c => { subsMap[c.id] = Number(c.statistics?.subscriberCount || 0); });
         }
-
         state.videos = (vd.items || []).map(v => {
           const views = Number(v.statistics?.viewCount || 0);
           const subs = subsMap[v.snippet?.channelId] || 1000;
@@ -759,16 +1177,15 @@
           return {
             id: v.id,
             title: v.snippet?.title || "Без названия",
+            thumbnail: (v.snippet?.thumbnails?.high?.url || v.snippet?.thumbnails?.medium?.url || v.snippet?.thumbnails?.default?.url || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`),
             channel: v.snippet?.channelTitle || "",
-            views,
-            subs,
+            views, subs,
             outlier: views / Math.max(subs, 100),
             format: durSec <= 65 ? "shorts" : "long",
             url: `https://www.youtube.com/watch?v=${v.id}`,
             publishedAt: (v.snippet?.publishedAt || "").slice(0, 10)
           };
         }).sort((a, b) => b.outlier - a.outlier);
-
         saveState();
         renderRadar();
         status.textContent = `Найдено ${state.videos.length} свежих роликов ✓`;
@@ -786,14 +1203,9 @@
       if (!title) return;
       const v = {
         id: "manual-" + Date.now(),
-        title,
-        channel: "Добавлено вручную",
-        views: 0,
-        subs: 0,
-        outlier: 1,
-        format: "shorts",
-        url,
-        publishedAt: new Date().toISOString().slice(0, 10)
+        title, channel: "Добавлено вручную",
+        views: 0, subs: 0, outlier: 1, format: "shorts",
+        url, publishedAt: new Date().toISOString().slice(0, 10)
       };
       state.videos.unshift(v);
       state.selectedVideo = v;
@@ -806,16 +1218,37 @@
     });
 
     function renderStudioSource() {
+      const model = state.settings.geminiModel || "gemini-3.8-flash";
+      document.getElementById("activeModelBadge").textContent = model;
+      document.getElementById("activeModelBadge2").textContent = model;
+      document.getElementById("sidebarModelName").textContent = model;
       const v = state.selectedVideo;
-      document.getElementById("activeModelBadge").textContent = state.settings.geminiModel || "gemini-3.8-flash";
-      if (!v) return;
+      const thumbEl = document.getElementById("studioSourceThumb");
+      if (!v) {
+        if (thumbEl) thumbEl.classList.add("hidden");
+        return;
+      }
+      if (thumbEl) {
+        if (v.thumbnail) {
+          thumbEl.src = v.thumbnail;
+          thumbEl.classList.remove("hidden");
+        } else {
+          thumbEl.classList.add("hidden");
+        }
+      }
       document.getElementById("studioSourceTitle").textContent = v.title;
-      document.getElementById("studioSourceMeta").textContent = `${v.channel || "YouTube"} • ${formatNum(v.views)} просм. • Outlier ${Number(v.outlier || 1).toFixed(1)}x`;
+      document.getElementById("studioOutlierBadge").textContent = `🔥 Outlier ${Number(v.outlier || 1).toFixed(1)}x`;
+      const fb = document.getElementById("studioFormatBadge");
+      fb.textContent = v.format === "shorts" ? "Shorts" : "Длинное";
+      fb.className = `badge ${v.format === "shorts" ? "shorts" : "long"}`;
+      document.getElementById("studioSourceMeta").innerHTML =
+        `${esc(v.channel || "YouTube")} • ${formatNum(v.views)} просм. • ${formatNum(v.subs)} подп.` +
+        (v.url ? ` • <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:#4f46e5;font-weight:600;text-decoration:none;">Открыть на YouTube ↗</a>` : "");
     }
 
     function showStudioAlert(type, html) {
       const box = document.getElementById("studioAlert");
-      box.className = `banner ${type} mt-12`;
+      box.className = `banner ${type}`;
       box.innerHTML = html;
       box.classList.remove("hidden");
     }
@@ -823,36 +1256,21 @@
     async function callGeminiJSON(prompt) {
       const key = (state.settings.geminiApiKey || "").trim();
       const model = state.settings.geminiModel || "gemini-3.8-flash";
-      if (!key) {
-        throw new Error("Не указан Gemini API Key. Открой вкладку «Настройки API» и вставь ключ из Google AI Studio.");
-      }
-
+      if (!key) throw new Error("Не указан Gemini API Key. Открой «Настройки API» и вставь ключ из Google AI Studio.");
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.85,
-            response_mime_type: "application/json"
-          }
+          generationConfig: { temperature: 0.85, response_mime_type: "application/json" }
         })
       });
-
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = data?.error?.message || `HTTP ${res.status}`;
-        throw new Error(`HTTP ${res.status} (${model}): ${msg}`);
-      }
-
+      if (!res.ok) throw new Error(`HTTP ${res.status} (${model}): ${data?.error?.message || "Ошибка запроса"}`);
       const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) {
-        throw new Error(`Пустой ответ от модели ${model}. Проверь лимиты ключа.`);
-      }
-
-      const cleaned = text.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-      return JSON.parse(cleaned);
+      if (!text) throw new Error(`Пустой ответ от модели ${model}.`);
+      return JSON.parse(text.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
     }
 
     function renderPack(pack) {
@@ -860,44 +1278,48 @@
       const out = document.getElementById("studioOutput");
       const titles = pack.titles || [];
       out.innerHTML = `
-        <div class="card" style="background:#fff;margin-top:12px;">
-          <div class="row" style="justify-content:space-between;">
-            <h3 style="margin:0;">🎉 Готовый контент-пакет</h3>
-            <button class="btn btn-primary btn-sm" onclick="addPackToPlanner()">📅 Добавить в Мой планер</button>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;">Готовый контент-пакет сформирован ✨</h3>
+              <div class="muted">Отметьте лучший заголовок и перенесите всё в свой планер.</div>
+            </div>
+            <button class="btn btn-indigo btn-sm" onclick="addPackToPlanner()">💾 Добавить в Мой планер</button>
           </div>
-          <h4 class="mt-12" style="margin-bottom:6px;">4 переработанных названия</h4>
+
+          <h4 style="margin:12px 0 8px;">T ${titles.length} переработанных названия</h4>
           ${titles.map((t, i) => `
             <div class="option-card ${i === state.selectedTitleIdx ? "selected" : ""}" onclick="selectPackTitle(${i})">
-              <strong>${esc(t.title || t)}</strong>
-              ${t.trigger ? `<div class="muted mt-8">Триггер: ${esc(t.trigger)}</div>` : ""}
+              <div class="radio-dot"></div>
+              <div>
+                <strong>${esc(t.title || t)}</strong>
+                ${t.trigger ? `<div class="muted mt-8">Триггер: ${esc(t.trigger)}</div>` : ""}
+              </div>
             </div>
           `).join("")}
+        </div>
 
-          <div class="grid-2 mt-12">
-            <div class="video-card">
-              <strong>🖼️ Обложка (Thumbnail)</strong>
-              <div>${esc(pack.thumbnailText || "")}</div>
-              <div class="muted">${esc(pack.thumbnailIdea || "")}</div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">🖼️ Концепция обложки (Thumbnail)</h3>
+            <div class="thumb-preview">
+              <div class="label-top">Текст на превью</div>
+              <div class="thumb-text">${esc(pack.thumbnailText || "")}</div>
             </div>
-            <div class="video-card">
-              <strong>⚡ Хук первых 3 секунд</strong>
-              <div>${esc(pack.hook || "")}</div>
-            </div>
+            <div class="muted"><strong>Визуальная композиция:</strong> ${esc(pack.thumbnailIdea || "")}</div>
           </div>
 
-          <div class="grid-2 mt-12">
-            <div class="video-card">
-              <strong>🎬 План сценария</strong>
-              <ul style="margin:4px 0 0;padding-left:18px;">
-                ${(pack.script || []).map(s => `<li style="margin-bottom:4px;">${esc(s)}</li>`).join("")}
-              </ul>
+          <div class="card">
+            <h3 style="margin-top:0;">⚡ Хук и сценарий</h3>
+            <div style="background:var(--card-soft);padding:10px 12px;border-radius:12px;margin-bottom:10px;">
+              <strong>Хук (первые 3 сек):</strong> ${esc(pack.hook || "")}
             </div>
-            <div class="video-card">
-              <strong>🧶 Материалы и инструменты</strong>
-              <ul style="margin:4px 0 0;padding-left:18px;">
-                ${(pack.materials || []).map(m => `<li style="margin-bottom:4px;">${esc(m)}</li>`).join("")}
-              </ul>
-            </div>
+            <ul style="margin:0;padding-left:18px;">
+              ${(pack.script || []).map(s => `<li style="margin-bottom:5px;font-size:0.9rem;">${esc(s)}</li>`).join("")}
+            </ul>
+            ${(pack.materials || []).length ? `
+              <div class="muted mt-12"><strong>Материалы:</strong> ${pack.materials.map(esc).join(", ")}</div>
+            ` : ""}
           </div>
         </div>
       `;
@@ -932,7 +1354,6 @@
       if (!v) return showStudioAlert("warn", "Сначала выбери ролик в Радаре трендов.");
       const format = document.getElementById("targetFormat").value;
       const niche = document.getElementById("targetNiche").value.trim() || "творчество, DIY, крафт";
-
       showStudioAlert("ok", `⏳ Генерирую пакет через <strong>${esc(state.settings.geminiModel)}</strong>...`);
       try {
         const prompt = `Ты — опытный контент-стратег. Переработай трендовое видео YouTube в свежую уникальную идею на русском языке (без плагиата и без копирования английского заголовка в кавычки).
@@ -940,15 +1361,14 @@
 Канал: "${v.channel || ""}"
 Целевой формат: "${format}"
 Ниша и стиль: "${niche}"
-
-Верни СТРОГО валидный JSON объект такого формата:
+Верни СТРОГО JSON:
 {
   "titles": [
     {"title": "вариант заголовка", "trigger": "почему кликнут"}
   ],
   "thumbnailText": "короткий текст на превью 2-4 слова",
   "thumbnailIdea": "описание визуальной композиции обложки",
-  "hook": "цепляющая фраза/действие для первых 3 секунд",
+  "hook": "цепляющая фраза для первых 3 секунд",
   "script": ["Шаг 1...", "Шаг 2...", "Шаг 3...", "Шаг 4..."],
   "materials": ["материал 1", "материал 2", "инструмент 1"]
 }`;
@@ -962,19 +1382,15 @@
     });
 
     document.getElementById("btnGenerateIdeas").addEventListener("click", async () => {
-      const niche = document.getElementById("targetNiche").value.trim() || "поделки из фоамирана, шейкер-открытки, синельная проволока";
-      const format = document.getElementById("targetFormat").value;
+      const niche = document.getElementById("ideaNiche").value.trim() || "поделки из фоамирана, шейкер-открытки, синельная проволока";
+      const format = document.getElementById("ideaFormat").value;
       showStudioAlert("ok", `⏳ Придумываю 5 новых идей через <strong>${esc(state.settings.geminiModel)}</strong>...`);
       try {
         const prompt = `Придумай 5 свежих виральных идей для видео на русском языке.
 Ниша: "${niche}"
 Формат: "${format}"
 Верни СТРОГО JSON:
-{
-  "ideas": [
-    {"title": "название", "hook": "хук первых 3 секунд", "materials": ["материал 1", "материал 2"]}
-  ]
-}`;
+{ "ideas": [ { "title": "название", "hook": "хук первых 3 секунд", "materials": ["материал 1", "материал 2"] } ] }`;
         const data = await callGeminiJSON(prompt);
         const ideas = data.ideas || [];
         showStudioAlert("ok", `✓ Сгенерировано ${ideas.length} идей моделью <strong>${esc(state.settings.geminiModel)}</strong>.`);
@@ -997,7 +1413,7 @@
       state.projects.unshift({
         id: "proj-" + Date.now(),
         title: it.title,
-        format: document.getElementById("targetFormat").value,
+        format: document.getElementById("ideaFormat").value,
         date: new Date().toISOString().slice(0, 10),
         url: "",
         materials: it.materials || [],
@@ -1011,7 +1427,7 @@
     function renderPlanner() {
       const box = document.getElementById("plannerList");
       if (!state.projects.length) {
-        box.innerHTML = `<div class="muted">Пока нет проектов. Добавь из Gemini Студии или нажми «Новый проект».</div>`;
+        box.innerHTML = `<div class="card muted">Пока нет проектов. Добавь из Gemini Студии или нажми «Новый проект».</div>`;
         return;
       }
       box.innerHTML = state.projects.map(p => {
@@ -1118,12 +1534,19 @@
       document.getElementById("ytApiKey").value = state.settings.ytApiKey || "";
       document.getElementById("geminiApiKey").value = state.settings.geminiApiKey || "";
       document.getElementById("geminiModel").value = state.settings.geminiModel || "gemini-3.8-flash";
+      document.getElementById("themeSelect").value = state.settings.theme || "auto";
+      document.getElementById("langSelect").value = state.settings.lang || "ru";
     }
     document.getElementById("btnSaveSettings").addEventListener("click", () => {
       state.settings.ytApiKey = document.getElementById("ytApiKey").value.trim();
       state.settings.geminiApiKey = document.getElementById("geminiApiKey").value.trim();
       state.settings.geminiModel = document.getElementById("geminiModel").value;
+      state.settings.theme = document.getElementById("themeSelect").value;
+      state.settings.lang = document.getElementById("langSelect").value;
       saveState();
+      applyTheme();
+      applyLang();
+      if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred("success"); } catch {} }
       renderStudioSource();
       const s = document.getElementById("settingsStatus");
       s.className = "banner ok mt-12";
@@ -1169,7 +1592,28 @@
       reader.readAsText(file);
     });
 
+
+    function cycleTheme() {
+      const cur = state.settings.theme || "auto";
+      state.settings.theme = cur === "auto" ? "dark" : (cur === "dark" ? "light" : "auto");
+      saveState();
+      loadSettingsUI();
+      applyTheme();
+    }
+    function cycleLang() {
+      state.settings.lang = getLang() === "ru" ? "en" : "ru";
+      saveState();
+      loadSettingsUI();
+      applyLang();
+    }
+    document.getElementById("btnThemeToggle").addEventListener("click", cycleTheme);
+    document.getElementById("btnThemeToggleMobile").addEventListener("click", cycleTheme);
+    document.getElementById("btnLangToggle").addEventListener("click", cycleLang);
+    document.getElementById("btnLangToggleMobile").addEventListener("click", cycleLang);
+
     function renderAll() {
+      applyTheme();
+      applyLang();
       loadSettingsUI();
       renderRadar();
       renderStudioSource();
