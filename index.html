@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>YouTube Trend Radar + Gemini Studio</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #f4eef8;
@@ -31,7 +31,6 @@
       --shadow: 0 12px 32px rgba(76, 48, 128, 0.08);
       --radius: 20px;
     }
-
 
     body[data-theme="dark"] {
       --bg: #14101d;
@@ -74,199 +73,34 @@
       background: linear-gradient(135deg, #2e224d, #421d36);
       border-color: #6d28d9;
     }
-    body[data-theme="dark"] .thumb-preview .thumb-text {
-      color: #f5d0fe;
-    }
-    body[data-theme="dark"] .code-inline {
-      background: #2f234a;
-      color: #e9d5ff;
-    }
-    .thumb-img {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card-soft);
-    }
-    .source-thumb {
-      width: 112px;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
+    body[data-theme="dark"] .thumb-preview .thumb-text { color: #f5d0fe; }
+    body[data-theme="dark"] .code-inline { background: #2f234a; color: #e9d5ff; }
 
-
-    /* Сворачивающееся меню (desktop + mobile drawer для Mini App) */
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 10, 28, 0.5);
-      backdrop-filter: blur(2px);
-      z-index: 60;
-    }
-    .drawer-backdrop.open { display: block; }
-
-    .burger-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-soft);
-      color: var(--text);
-      font-size: 1.15rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    /* Сворачивание боковой панели на ПК */
-    aside.sidebar {
-      transition: width 0.2s ease, transform 0.22s ease;
-    }
-    body.sidebar-collapsed aside.sidebar {
-      width: 74px;
-      padding: 20px 8px;
-    }
-    body.sidebar-collapsed aside.sidebar .logo-text,
-    body.sidebar-collapsed aside.sidebar .nav-label,
-    body.sidebar-collapsed aside.sidebar .sidebar-footer-text {
-      display: none;
-    }
-    body.sidebar-collapsed aside.sidebar .logo-box {
-      justify-content: center;
-      padding: 6px 0 16px;
-    }
-    body.sidebar-collapsed aside.sidebar .nav-btn {
-      justify-content: center;
-      padding: 11px 0;
-    }
-
-    /* Читаемые карточки и заголовки видео в обеих темах */
-    .video-card {
-      background: var(--card);
-      color: var(--text);
-    }
-    .video-title {
-      color: var(--text);
-      font-weight: 700;
-      font-size: 1rem;
-      line-height: 1.38;
-      word-break: break-word;
-    }
-    body[data-theme="dark"] .video-card {
-      background: #231b38;
-      border-color: #3f3160;
-    }
-    body[data-theme="dark"] .video-title {
-      color: #f8f5ff;
-    }
-    body[data-theme="dark"] .badge.outlier {
-      background: #473210;
-      color: #fde68a;
-    }
-    body[data-theme="dark"] .badge.shorts {
-      background: #4a1e3c;
-      color: #fbcfe8;
-    }
-    body[data-theme="dark"] .badge.long {
-      background: #143f34;
-      color: #a7f3d0;
-    }
-    body[data-theme="dark"] .badge.source {
-      background: #31285c;
-      color: #e0e7ff;
-    }
-    body[data-theme="dark"] .btn-soft {
-      background: #31254d;
-      color: #e9d5ff;
-    }
-    body[data-theme="dark"] .chip {
-      background: #2a2140;
-      color: #ddd6fe;
-      border-color: #413363;
-    }
-    body[data-theme="dark"] .mode-switch {
-      background: #231b38;
-      border-color: #3f3160;
-    }
-    body[data-theme="dark"] .option-card {
-      background: #2a2140;
-      border-color: #413363;
-      color: #f3eefc;
-    }
-    body[data-theme="dark"] .option-card.selected {
-      background: #38285c;
-      border-color: #a78bfa;
-    }
-    body[data-theme="dark"] .source-card {
-      border-color: #433466;
-    }
-    body[data-theme="dark"] .card-ext-link {
-      background: #2a2140 !important;
-      color: #f3eefc !important;
-      border-color: #413363 !important;
-    }
-
-    @media (max-width: 820px) {
-      aside.sidebar {
-        display: flex !important;
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        width: 264px;
-        height: 100vh;
-        z-index: 70;
-        transform: translateX(-100%);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
-      }
-      body.drawer-open aside.sidebar {
-        transform: translateX(0);
-      }
-      body.sidebar-collapsed aside.sidebar {
-        width: 264px;
-        padding: 20px 14px;
-      }
-      body.sidebar-collapsed aside.sidebar .logo-text,
-      body.sidebar-collapsed aside.sidebar .nav-label,
-      body.sidebar-collapsed aside.sidebar .sidebar-footer-text {
-        display: initial;
-      }
-      body.sidebar-collapsed aside.sidebar .nav-btn {
-        justify-content: flex-start;
-        padding: 11px 13px;
-      }
-      .mobile-header { display: flex; }
-      nav.bottom-nav { display: flex; }
-      main.content { padding: 12px 12px 86px; }
-      .grid-3, .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    * { box-sizing: border-box; }
+    /* ===== RESET / BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg-grad);
       color: var(--text);
       min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
 
+    /* ===== LAYOUT ===== */
     .layout {
       display: flex;
       min-height: 100vh;
+      min-height: 100dvh;
       max-width: 1320px;
       margin: 0 auto;
+      width: 100%;
     }
 
-    /* Боковое меню (desktop) */
+    /* ===== SIDEBAR (desktop base) ===== */
     aside.sidebar {
       width: 250px;
       flex-shrink: 0;
@@ -280,6 +114,9 @@
       position: sticky;
       top: 0;
       height: 100vh;
+      height: 100dvh;
+      transition: width 0.2s ease, transform 0.22s ease;
+      overflow-y: auto;
     }
 
     .logo-box {
@@ -291,8 +128,7 @@
       margin-bottom: 10px;
     }
     .logo-icon {
-      width: 38px;
-      height: 38px;
+      width: 38px; height: 38px;
       border-radius: 12px;
       background: var(--accent-grad);
       color: #fff;
@@ -300,17 +136,10 @@
       place-items: center;
       font-size: 1.1rem;
       box-shadow: 0 6px 14px rgba(124, 58, 237, 0.25);
+      flex-shrink: 0;
     }
-    .logo-title {
-      font-weight: 800;
-      font-size: 0.95rem;
-      line-height: 1.15;
-      color: var(--text);
-    }
-    .logo-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
+    .logo-title { font-weight: 800; font-size: 0.95rem; line-height: 1.15; color: var(--text); }
+    .logo-sub { font-size: 0.72rem; color: var(--muted); }
 
     .nav-btn {
       width: 100%;
@@ -328,10 +157,7 @@
       gap: 10px;
       transition: 0.18s;
     }
-    .nav-btn:hover {
-      background: var(--card-soft);
-      border-color: var(--border);
-    }
+    .nav-btn:hover { background: var(--card-soft); border-color: var(--border); }
     .nav-btn.active {
       background: var(--accent-grad);
       color: #fff;
@@ -348,11 +174,36 @@
       color: var(--muted);
     }
 
-    /* Основной контент */
+    .burger-btn {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Сворачивание сайдбара — ТОЛЬКО desktop */
+    @media (min-width: 1025px) {
+      body.sidebar-collapsed aside.sidebar { width: 74px; padding: 20px 8px; }
+      body.sidebar-collapsed aside.sidebar .logo-text,
+      body.sidebar-collapsed aside.sidebar .nav-label,
+      body.sidebar-collapsed aside.sidebar .sidebar-footer-text { display: none; }
+      body.sidebar-collapsed aside.sidebar .logo-box { justify-content: center; padding: 6px 0 16px; }
+      body.sidebar-collapsed aside.sidebar .nav-btn { justify-content: center; padding: 11px 0; }
+    }
+
+    /* ===== MAIN CONTENT ===== */
     main.content {
       flex: 1;
       padding: 20px;
       min-width: 0;
+      max-width: 100%;
     }
 
     .mobile-header {
@@ -365,6 +216,7 @@
       padding: 10px 14px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
+      gap: 8px;
     }
 
     .section { display: none; }
@@ -378,18 +230,10 @@
       gap: 12px;
       margin-bottom: 16px;
     }
-    .page-head h1 {
-      margin: 0;
-      font-size: 1.45rem;
-      color: var(--text);
-    }
-    .page-head p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
+    .page-head h1 { margin: 0; font-size: 1.45rem; color: var(--text); }
+    .page-head p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
 
-    /* Переключатель режимов внутри Студии */
+    /* ===== MODE SWITCH ===== */
     .mode-switch {
       display: inline-flex;
       background: rgba(255,255,255,0.85);
@@ -397,6 +241,7 @@
       padding: 4px;
       border-radius: 999px;
       gap: 4px;
+      max-width: 100%;
     }
     .mode-btn {
       border: none;
@@ -408,6 +253,7 @@
       font-size: 0.84rem;
       cursor: pointer;
       transition: 0.18s;
+      white-space: nowrap;
     }
     .mode-btn.active {
       background: #4f46e5;
@@ -415,6 +261,7 @@
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
     }
 
+    /* ===== CARDS ===== */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -423,7 +270,6 @@
       box-shadow: var(--shadow);
       margin-bottom: 16px;
     }
-
     .source-card {
       background: var(--source-bg);
       border: 1px solid #d9cef4;
@@ -432,7 +278,9 @@
       margin-bottom: 16px;
       box-shadow: 0 8px 24px rgba(109, 40, 217, 0.08);
     }
+    body[data-theme="dark"] .source-card { border-color: #433466; }
 
+    /* ===== GRIDS ===== */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -440,17 +288,14 @@
     }
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
     }
+    .grid-2 > *, .grid-3 > * { min-width: 0; }
 
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
+    /* ===== FORM ===== */
     label {
       display: block;
       font-size: 0.82rem;
@@ -458,7 +303,6 @@
       color: var(--muted);
       margin-bottom: 5px;
     }
-
     input[type="text"],
     input[type="password"],
     input[type="date"],
@@ -480,6 +324,7 @@
       box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
     }
 
+    /* ===== BUTTONS ===== */
     .btn {
       border: none;
       border-radius: 12px;
@@ -491,41 +336,19 @@
       align-items: center;
       gap: 6px;
       transition: 0.18s;
+      white-space: nowrap;
     }
-    .btn-primary {
-      background: var(--accent-grad);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);
-    }
+    .btn-primary { background: var(--accent-grad); color: #fff; box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25); }
     .btn-primary:hover { filter: brightness(1.05); }
-    .btn-indigo {
-      background: #4338ca;
-      color: #fff;
-    }
-    .btn-soft {
-      background: var(--accent-soft);
-      color: #5b21b6;
-    }
-    .btn-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-    .btn-mint {
-      background: var(--mint-soft);
-      color: var(--mint);
-    }
-    .btn-sm {
-      padding: 6px 11px;
-      font-size: 0.78rem;
-      border-radius: 10px;
-    }
+    .btn-indigo { background: #4338ca; color: #fff; }
+    .btn-soft { background: var(--accent-soft); color: #5b21b6; }
+    body[data-theme="dark"] .btn-soft { background: #31254d; color: #e9d5ff; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-mint { background: var(--mint-soft); color: var(--mint); }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 10px; }
 
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 10px 0 14px;
-    }
+    /* ===== CHIPS / BADGES ===== */
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
     .chip {
       background: var(--card-soft);
       border: 1px solid var(--border);
@@ -536,6 +359,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    body[data-theme="dark"] .chip { background: #2a2140; color: #ddd6fe; border-color: #413363; }
     .chip:hover { background: var(--accent-soft); }
 
     .badge {
@@ -548,12 +372,18 @@
       font-weight: 700;
       background: var(--accent-soft);
       color: #5b21b6;
+      white-space: nowrap;
     }
     .badge.source { background: #e0e7ff; color: #3730a3; }
     .badge.outlier { background: var(--amber-soft); color: var(--amber); }
     .badge.shorts { background: var(--pink-soft); color: #be185d; }
     .badge.long { background: var(--mint-soft); color: #065f46; }
+    body[data-theme="dark"] .badge.outlier { background: #473210; color: #fde68a; }
+    body[data-theme="dark"] .badge.shorts { background: #4a1e3c; color: #fbcfe8; }
+    body[data-theme="dark"] .badge.long { background: #143f34; color: #a7f3d0; }
+    body[data-theme="dark"] .badge.source { background: #31285c; color: #e0e7ff; }
 
+    /* ===== BANNERS ===== */
     .banner {
       padding: 12px 14px;
       border-radius: 14px;
@@ -565,8 +395,10 @@
     .banner.error { background: var(--danger-soft); border-color: #fca5a5; color: #991b1b; }
     .banner.ok { background: var(--mint-soft); border-color: #6ee7b7; color: #065f46; }
 
+    /* ===== VIDEO CARD ===== */
     .video-card {
-      background: #fff;
+      background: var(--card);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
@@ -574,17 +406,39 @@
       flex-direction: column;
       gap: 10px;
       box-shadow: 0 4px 14px rgba(76, 48, 128, 0.05);
+      min-width: 0;
     }
+    body[data-theme="dark"] .video-card { background: #231b38; border-color: #3f3160; }
     .video-title {
+      color: var(--text);
       font-weight: 700;
-      font-size: 0.96rem;
-      line-height: 1.35;
+      font-size: 1rem;
+      line-height: 1.38;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
-    .meta {
-      font-size: 0.8rem;
-      color: var(--muted);
+    body[data-theme="dark"] .video-title { color: #f8f5ff; }
+    .meta { font-size: 0.8rem; color: var(--muted); }
+
+    /* ===== THUMBS ===== */
+    .thumb-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+    }
+    .source-thumb {
+      width: 112px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
+    /* ===== OPTION CARD ===== */
     .option-card {
       background: var(--card-soft);
       border: 1.5px solid var(--border);
@@ -597,22 +451,18 @@
       align-items: flex-start;
       transition: 0.15s;
     }
-    .option-card.selected {
-      border-color: var(--accent);
-      background: #f3e8ff;
-    }
+    body[data-theme="dark"] .option-card { background: #2a2140; border-color: #413363; color: #f3eefc; }
+    .option-card.selected { border-color: var(--accent); background: #f3e8ff; }
+    body[data-theme="dark"] .option-card.selected { background: #38285c; border-color: #a78bfa; }
     .radio-dot {
-      width: 18px;
-      height: 18px;
+      width: 18px; height: 18px;
       border-radius: 50%;
       border: 2px solid #b4a4d0;
       margin-top: 2px;
       flex-shrink: 0;
       position: relative;
     }
-    .option-card.selected .radio-dot {
-      border-color: var(--accent);
-    }
+    .option-card.selected .radio-dot { border-color: var(--accent); }
     .option-card.selected .radio-dot::after {
       content: "";
       position: absolute;
@@ -621,6 +471,7 @@
       background: var(--accent);
     }
 
+    /* ===== THUMB PREVIEW ===== */
     .thumb-preview {
       background: linear-gradient(135deg, #ede9fe, #fce7f3);
       border: 1px dashed #c4b5fd;
@@ -641,8 +492,10 @@
       font-size: 1.12rem;
       font-weight: 900;
       color: #2e1065;
+      word-break: break-word;
     }
 
+    /* ===== CHECKLIST ===== */
     .checklist-item {
       display: flex;
       align-items: center;
@@ -651,11 +504,12 @@
       font-size: 0.9rem;
     }
     .checklist-item input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+      width: 17px; height: 17px;
       accent-color: var(--accent);
+      flex-shrink: 0;
     }
 
+    /* ===== PROGRESS ===== */
     .progress-bar {
       width: 100%;
       height: 10px;
@@ -664,6 +518,7 @@
       overflow: hidden;
       margin: 8px 0;
     }
+    body[data-theme="dark"] .progress-bar { background: #2a2140; }
     .progress-fill {
       height: 100%;
       background: var(--accent-grad);
@@ -682,7 +537,18 @@
       font-size: 0.84em;
     }
 
-    /* Нижняя навигация на мобильных */
+    /* ===== DRAWER BACKDROP ===== */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 10, 28, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    /* ===== BOTTOM NAV (hidden by default) ===== */
     nav.bottom-nav {
       display: none;
       position: fixed;
@@ -709,71 +575,150 @@
       padding: 4px 8px;
       border-radius: 10px;
       cursor: pointer;
+      flex: 1;
+      min-width: 0;
     }
     .bnav-btn span.ico { font-size: 1.15rem; }
     .bnav-btn.active { color: var(--accent); background: var(--accent-soft); }
 
-    @media (max-width: 820px) {
-      aside.sidebar { display: none; }
+    /* ============================================================ */
+    /* ===== TABLET & MOBILE (≤1024px) ============================= */
+    /* ============================================================ */
+    @media (max-width: 1024px) {
+      /* Сайдбар превращается в выдвижную шторку */
+      aside.sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 280px;
+        max-width: 85vw;
+        height: 100vh;
+        height: 100dvh;
+        z-index: 70;
+        transform: translateX(-100%);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+        border-right: none;
+        border-radius: 0 18px 18px 0;
+      }
+      body.drawer-open aside.sidebar { transform: translateX(0); }
+
+      /* Сброс любых desktop-состояний сворачивания */
+      body.sidebar-collapsed aside.sidebar {
+        width: 280px;
+        max-width: 85vw;
+        padding: 20px 14px;
+      }
+      body.sidebar-collapsed aside.sidebar .logo-text,
+      body.sidebar-collapsed aside.sidebar .nav-label,
+      body.sidebar-collapsed aside.sidebar .sidebar-footer-text { display: initial; }
+      body.sidebar-collapsed aside.sidebar .logo-box {
+        justify-content: space-between;
+        padding: 6px 10px 16px;
+      }
+      body.sidebar-collapsed aside.sidebar .nav-btn {
+        justify-content: flex-start;
+        padding: 11px 13px;
+      }
+
       .mobile-header { display: flex; }
       nav.bottom-nav { display: flex; }
-      main.content { padding: 14px 12px 84px; }
-    }
-  
-    .page-head > div,
-    .logo-box,
-    .card,
-    .source-card,
-    .video-card {
-      min-width: 0;
-    }
-    .page-head h1,
-    .page-head p,
-    .video-title {
-      overflow-wrap: anywhere;
-    }
-    @media (max-width: 820px) {
-      aside.sidebar {
-        width: min(300px, 84vw);
-        padding: 16px 12px;
-      }
-      aside.sidebar #btnCollapseSidebar {
-        display: none;
-      }
-      aside.sidebar #btnCloseDrawerMobile {
-        display: inline-flex;
-      }
-      .chip-wrap {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .chip {
-        text-align: center;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .chip:last-child:nth-child(odd) {
-        grid-column: 1 / -1;
-      }
-      .mobile-header {
-        display: flex;
-        gap: 8px;
-        flex-wrap: nowrap;
-      }
-      .mobile-header .logo-title {
-        white-space: nowrap;
-        font-size: 0.9rem;
-      }
-      .mobile-header .logo-sub {
-        display: none;
-      }
-      main.content {
-        min-width: 0;
-      }
+
+      main.content { padding: 12px 12px 86px; }
+
+      /* Планшет: 2 колонки вместо 3 */
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+      .page-head h1 { font-size: 1.3rem; }
+      .card, .source-card { padding: 16px; }
     }
 
+    /* ============================================================ */
+    /* ===== MOBILE (≤640px) ======================================= */
+    /* ============================================================ */
+    @media (max-width: 640px) {
+      main.content { padding: 10px 10px 84px; }
+
+      /* Одна колонка */
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+
+      /* iOS: 16px шрифт в полях = нет автозума при фокусе */
+      input[type="text"],
+      input[type="password"],
+      input[type="date"],
+      input[type="url"],
+      select,
+      textarea {
+        font-size: 16px;
+        padding: 11px 12px;
+      }
+
+      /* Удобные тач-таргеты */
+      .btn { min-height: 44px; padding: 11px 16px; }
+      .btn-sm { min-height: 40px; padding: 8px 12px; font-size: 0.82rem; }
+      .nav-btn { min-height: 48px; }
+      .bnav-btn { min-height: 52px; font-size: 0.66rem; padding: 6px 4px; }
+      .burger-btn { width: 42px; height: 42px; }
+      .chip { padding: 9px 14px; font-size: 0.82rem; }
+
+      .checklist-item input[type="checkbox"] { width: 20px; height: 20px; }
+      .checklist-item { padding: 8px 0; font-size: 0.92rem; }
+
+      .option-card { padding: 14px; }
+      .video-card { padding: 12px; }
+
+      .page-head { gap: 8px; margin-bottom: 12px; }
+      .page-head h1 { font-size: 1.15rem; }
+      .page-head p { font-size: 0.84rem; }
+
+      .card, .source-card { padding: 14px; border-radius: 16px; }
+
+      /* Переключатель режимов на всю ширину */
+      .mode-switch { width: 100%; justify-content: stretch; }
+      .mode-btn { flex: 1; padding: 9px 10px; font-size: 0.8rem; text-align: center; }
+
+      /* Кнопки в строке видео-карточки — не переполняют */
+      .video-card .row { gap: 6px; }
+
+      /* Source thumb компактнее */
+      .source-thumb { width: 84px; }
+      .video-title { font-size: 0.95rem; }
+
+      /* Мобильный хедер — компактнее */
+      .mobile-header { padding: 8px 10px; border-radius: 14px; }
+      .mobile-header .logo-title { font-size: 0.88rem; }
+      .mobile-header .logo-sub { font-size: 0.66rem; }
+      .mobile-header .btn-sm { padding: 8px 10px; font-size: 0.78rem; }
+
+      /* Прогресс и чек-лист в планере */
+      .progress-bar { height: 8px; }
+      .thumb-preview { padding: 14px 10px; }
+      .thumb-preview .thumb-text { font-size: 1rem; }
+
+      /* Drawer шире на телефоне */
+      aside.sidebar { width: 86vw; max-width: 320px; }
+    }
+
+    /* ============================================================ */
+    /* ===== VERY SMALL (≤360px) =================================== */
+    /* ============================================================ */
+    @media (max-width: 360px) {
+      .mobile-header .row { gap: 4px; }
+      .mobile-header .btn-sm { padding: 7px 8px; font-size: 0.74rem; }
+      .video-title { font-size: 0.9rem; }
+      .page-head h1 { font-size: 1.05rem; }
+      .bnav-btn { font-size: 0.6rem; }
+      .bnav-btn span.ico { font-size: 1rem; }
+    }
+
+    /* ===== LANDSCAPE SHORT HEIGHT (телефон в ландшафте) ===== */
+    @media (max-height: 500px) and (orientation: landscape) {
+      aside.sidebar { padding: 12px 10px; }
+      .logo-box { padding: 4px 8px 10px; margin-bottom: 6px; }
+      .nav-btn { padding: 8px 11px; font-size: 0.84rem; }
+      .sidebar-footer { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -789,14 +734,12 @@
           </div>
         </div>
         <button id="btnCollapseSidebar" class="burger-btn" title="Свернуть меню" aria-label="Свернуть меню">☰</button>
-        <button id="btnCloseDrawerMobile" class="burger-btn" title="Закрыть меню" aria-label="Закрыть меню" onclick="closeMobileDrawer()" style="display:none;">✕</button>
       </div>
       <button class="nav-btn active" data-tab="radar"><span>🔥</span><span class="nav-label">Радар трендов</span></button>
       <button class="nav-btn" data-tab="studio"><span>🪄</span><span class="nav-label">Gemini Студия</span></button>
       <button class="nav-btn" data-tab="planner"><span>📅</span><span class="nav-label">Мой планер</span></button>
       <button class="nav-btn" data-tab="refs"><span>📌</span><span class="nav-label">Копилка ссылок</span></button>
       <button class="nav-btn" data-tab="settings"><span>⚙️</span><span class="nav-label">Настройки API</span></button>
-
 
       <div class="sidebar-footer" style="display:flex;flex-direction:column;gap:8px;">
         <div class="row" style="gap:6px;">
@@ -832,7 +775,7 @@
         <div class="page-head">
           <div>
             <h1>🔥 Радар трендов YouTube</h1>
-            <p>Ролики, обогнавшие размер канала</p>
+            <p>Находи ролики, которые «выстрелили» выше числа подписчиков канала</p>
           </div>
         </div>
 
@@ -919,17 +862,17 @@
               <img id="studioSourceThumb" class="source-thumb hidden" alt="" />
               <div style="flex:1;min-width:0;">
                 <div id="studioSourceTitle" class="video-title" style="font-size:1.1rem;">Не выбран — выбери ролик в «Радаре трендов»</div>
-                              </div>
+              </div>
             </div>
             <div id="studioSourceMeta" class="meta mt-8"></div>
 
             <div class="row mt-12">
-              <select id="targetFormat" style="width:auto;min-width:200px;">
+              <select id="targetFormat" style="width:auto;min-width:200px;flex:1 1 220px;">
                 <option value="Shorts / Reels / TikTok (до 60 сек)">Формат: Shorts / Reels</option>
                 <option value="Длинное видео YouTube (5–10 мин)">Формат: Длинное видео</option>
                 <option value="Пин для Pinterest + пост в Telegram">Формат: Pinterest + Telegram</option>
               </select>
-              <input id="targetNiche" type="text" style="flex:1;min-width:180px;" placeholder="Уточнение ниши (фоамиран, шейкер-открытки, DIY...)" />
+              <input id="targetNiche" type="text" style="flex:1 1 200px;" placeholder="Уточнение ниши (фоамиран, шейкер-открытки, DIY...)" />
               <button id="btnGeneratePack" class="btn btn-primary">✨ Сгенерировать контент-пакет</button>
             </div>
           </div>
@@ -1044,7 +987,6 @@
             </div>
           </div>
 
-
           <div class="grid-2 mt-12">
             <div>
               <label for="themeSelect" data-i18n="theme_label">Тема оформления (Telegram Mini App)</label>
@@ -1094,105 +1036,32 @@
     const STAGES = ["Идея", "Сценарий", "Материалы", "Съёмка", "Монтаж", "Публикация"];
 
     const DEMO_VIDEOS = [
-      {
-        id: "demo1",
-        title: "Шейкер-открытка своими руками из остатков бумаги и пайеток",
-        channel: "Cozy Craft Studio",
-        views: 145000,
-        subs: 6200,
-        outlier: 23.4,
-        format: "shorts",
-        url: "https://www.youtube.com/results?search_query=шейкер+открытка+своими+руками",
-        publishedAt: "2026-12-10"
-      },
-      {
-        id: "demo2",
-        title: "Новогодние поделки из глиттерного фоамирана за 10 минут",
-        channel: "Foamiran Magic DIY",
-        views: 312000,
-        subs: 18500,
-        outlier: 16.9,
-        format: "shorts",
-        url: "https://www.youtube.com/results?search_query=поделки+из+фоамирана",
-        publishedAt: "2026-12-12"
-      },
-      {
-        id: "demo3",
-        title: "Рождественский венок из синельной проволоки и бусин — подробный мастер-класс",
-        channel: "Winter Cozy Home",
-        views: 89000,
-        subs: 7400,
-        outlier: 12.0,
-        format: "long",
-        url: "https://www.youtube.com/results?search_query=синельная+проволока+декор",
-        publishedAt: "2026-12-08"
-      }
+      { id: "demo1", title: "Шейкер-открытка своими руками из остатков бумаги и пайеток", channel: "Cozy Craft Studio", views: 145000, subs: 6200, outlier: 23.4, format: "shorts", url: "https://www.youtube.com/results?search_query=шейкер+открытка+своими+руками", publishedAt: "2026-12-10" },
+      { id: "demo2", title: "Новогодние поделки из глиттерного фоамирана за 10 минут", channel: "Foamiran Magic DIY", views: 312000, subs: 18500, outlier: 16.9, format: "shorts", url: "https://www.youtube.com/results?search_query=поделки+из+фоамирана", publishedAt: "2026-12-12" },
+      { id: "demo3", title: "Рождественский венок из синельной проволоки и бусин — подробный мастер-класс", channel: "Winter Cozy Home", views: 89000, subs: 7400, outlier: 12.0, format: "long", url: "https://www.youtube.com/results?search_query=синельная+проволока+декор", publishedAt: "2026-12-08" }
     ];
 
     const defaultState = {
-      settings: {
-        ytApiKey: "",
-        geminiApiKey: "",
-        geminiModel: "gemini-3.8-flash",
-        theme: "auto",
-        lang: "ru"
-      },
+      settings: { ytApiKey: "", geminiApiKey: "", geminiModel: "gemini-3.8-flash", theme: "auto", lang: "ru" },
       videos: [...DEMO_VIDEOS],
       selectedVideo: DEMO_VIDEOS[0],
       lastPack: null,
       selectedTitleIdx: 0,
       projects: [
-        {
-          id: "proj-demo-1",
-          title: "Пастельная шейкер-открытка к праздникам",
-          format: "Shorts / Reels / TikTok",
-          date: "2026-12-22",
-          url: "",
-          materials: ["Фоамиран глиттерный", "Прозрачная плёнка", "Пайетки и бисер", "Двусторонний скотч"],
-          checkedStages: [true, true, false, false, false, false]
-        }
+        { id: "proj-demo-1", title: "Пастельная шейкер-открытка к праздникам", format: "Shorts / Reels / TikTok", date: "2026-12-22", url: "", materials: ["Фоамиран глиттерный", "Прозрачная плёнка", "Пайетки и бисер", "Двусторонний скотч"], checkedStages: [true, true, false, false, false, false] }
       ],
-      refs: [
-        {
-          id: "ref-1",
-          title: "Примеры хуков для DIY-роликов",
-          url: "https://www.youtube.com/",
-          tag: "сильный хук"
-        }
-      ]
+      refs: [ { id: "ref-1", title: "Примеры хуков для DIY-роликов", url: "https://www.youtube.com/", tag: "сильный хук" } ]
     };
-
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      try {
-        tg.ready();
-        tg.expand();
-      } catch {}
-    }
+    if (tg) { try { tg.ready(); tg.expand(); } catch {} }
 
     const I18N = {
-      ru: {
-        model_default: "Модель по умолчанию:",
-        theme_label: "Тема оформления (Telegram Mini App)",
-        lang_label: "Язык интерфейса / UI Language",
-        no_video: "Не выбран — выбери ролик в «Радаре трендов»",
-        saved: "Настройки сохранены ✓ Модель: ",
-        reset_done: "Демо-данные сброшены (ключи API сохранены)."
-      },
-      en: {
-        model_default: "Default model:",
-        theme_label: "Theme (Telegram Mini App)",
-        lang_label: "Interface language",
-        no_video: "Not selected — pick a video in Trend Radar",
-        saved: "Settings saved ✓ Model: ",
-        reset_done: "Demo data reset (API keys kept)."
-      }
+      ru: { model_default: "Модель по умолчанию:", theme_label: "Тема оформления (Telegram Mini App)", lang_label: "Язык интерфейса / UI Language", no_video: "Не выбран — выбери ролик в «Радаре трендов»", saved: "Настройки сохранены ✓ Модель: ", reset_done: "Демо-данные сброшены (ключи API сохранены)." },
+      en: { model_default: "Default model:", theme_label: "Theme (Telegram Mini App)", lang_label: "Interface language", no_video: "Not selected — pick a video in Trend Radar", saved: "Settings saved ✓ Model: ", reset_done: "Demo data reset (API keys kept)." }
     };
 
-    function getLang() {
-      return state.settings.lang === "en" ? "en" : "ru";
-    }
+    function getLang() { return state.settings.lang === "en" ? "en" : "ru"; }
 
     function applyTheme() {
       const mode = state.settings.theme || "auto";
@@ -1224,9 +1093,7 @@
     }
 
     if (tg && tg.onEvent) {
-      tg.onEvent("themeChanged", () => {
-        if ((state.settings.theme || "auto") === "auto") applyTheme();
-      });
+      tg.onEvent("themeChanged", () => { if ((state.settings.theme || "auto") === "auto") applyTheme(); });
     }
 
     let state = loadState();
@@ -1236,26 +1103,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          settings: { ...defaultState.settings, ...(parsed.settings || {}) }
-        };
-      } catch {
-        return structuredClone(defaultState);
-      }
+        return { ...structuredClone(defaultState), ...parsed, settings: { ...defaultState.settings, ...(parsed.settings || {}) } };
+      } catch { return structuredClone(defaultState); }
     }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
     function esc(str) {
-      return String(str ?? "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      })[m]);
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]);
     }
-
     function formatNum(n) {
       if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
       if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
@@ -1267,8 +1122,8 @@
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + name));
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
-    
-    // Сворачивающееся меню (ПК) и выдвижное меню-шторка (телефон / Telegram Mini App)
+
+    // Drawer (mobile + tablet)
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     function closeMobileDrawer() {
       document.body.classList.remove("drawer-open");
@@ -1285,7 +1140,8 @@
     const btnCollapseSidebar = document.getElementById("btnCollapseSidebar");
     if (btnCollapseSidebar) {
       btnCollapseSidebar.addEventListener("click", () => {
-        if (window.innerWidth <= 820) {
+        // На планшете и телефоне — закрываем шторку; на ПК — сворачиваем
+        if (window.innerWidth <= 1024) {
           closeMobileDrawer();
         } else {
           document.body.classList.toggle("sidebar-collapsed");
@@ -1297,7 +1153,7 @@
       btn.addEventListener("click", () => { switchTab(btn.dataset.tab); closeMobileDrawer(); });
     });
 
-    // Переключатель режимов в Студии
+    // Mode switch
     document.getElementById("modeRewrite").addEventListener("click", () => {
       document.getElementById("modeRewrite").classList.add("active");
       document.getElementById("modeIdeas").classList.remove("active");
@@ -1311,7 +1167,6 @@
       document.getElementById("studioRewritePane").classList.add("hidden");
     });
 
-    // Пресеты
     document.querySelectorAll(".preset-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.getElementById("searchQuery").value = btn.dataset.q;
@@ -1323,10 +1178,7 @@
       const container = document.getElementById("radarResults");
       const filter = document.getElementById("formatFilter").value;
       const list = state.videos.filter(v => filter === "all" || v.format === filter);
-      if (!list.length) {
-        container.innerHTML = `<div class="card muted">Нет роликов под выбранный фильтр.</div>`;
-        return;
-      }
+      if (!list.length) { container.innerHTML = `<div class="card muted">Нет роликов под выбранный фильтр.</div>`; return; }
       container.innerHTML = list.map(v => `
         <div class="video-card">
           ${v.thumbnail ? `<img class="thumb-img" src="${esc(v.thumbnail)}" alt="" loading="lazy" />` : ""}
@@ -1357,12 +1209,7 @@
     window.saveRefFromVideo = function(id) {
       const v = state.videos.find(x => x.id === id);
       if (!v) return;
-      state.refs.unshift({
-        id: "ref-" + Date.now(),
-        title: v.title,
-        url: v.url || "",
-        tag: v.format === "shorts" ? "Shorts" : "YouTube"
-      });
+      state.refs.unshift({ id: "ref-" + Date.now(), title: v.title, url: v.url || "", tag: v.format === "shorts" ? "Shorts" : "YouTube" });
       saveState();
       renderRefs();
       document.getElementById("radarStatus").textContent = "Добавлено в копилку ссылок ✓";
@@ -1393,12 +1240,7 @@
         const sd = await sr.json();
         if (!sr.ok) throw new Error(sd?.error?.message || `YouTube HTTP ${sr.status}`);
         const videoIds = (sd.items || []).map(i => i.id?.videoId).filter(Boolean);
-        if (!videoIds.length) {
-          state.videos = [];
-          renderRadar();
-          status.textContent = "По этому запросу свежих роликов не найдено.";
-          return;
-        }
+        if (!videoIds.length) { state.videos = []; renderRadar(); status.textContent = "По этому запросу свежих роликов не найдено."; return; }
         const vr = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${videoIds.join(",")}&key=${encodeURIComponent(key)}`);
         const vd = await vr.json();
         if (!vr.ok) throw new Error(vd?.error?.message || `Videos HTTP ${vr.status}`);
@@ -1414,12 +1256,10 @@
           const subs = subsMap[v.snippet?.channelId] || 1000;
           const durSec = parseIsoDurationSec(v.contentDetails?.duration);
           return {
-            id: v.id,
-            title: v.snippet?.title || "Без названия",
+            id: v.id, title: v.snippet?.title || "Без названия",
             thumbnail: (v.snippet?.thumbnails?.high?.url || v.snippet?.thumbnails?.medium?.url || v.snippet?.thumbnails?.default?.url || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`),
             channel: v.snippet?.channelTitle || "",
-            views, subs,
-            outlier: views / Math.max(subs, 100),
+            views, subs, outlier: views / Math.max(subs, 100),
             format: durSec <= 65 ? "shorts" : "long",
             url: `https://www.youtube.com/watch?v=${v.id}`,
             publishedAt: (v.snippet?.publishedAt || "").slice(0, 10)
@@ -1428,9 +1268,7 @@
         saveState();
         renderRadar();
         status.textContent = `Найдено ${state.videos.length} свежих роликов ✓`;
-      } catch (err) {
-        status.textContent = "Ошибка YouTube API: " + err.message;
-      }
+      } catch (err) { status.textContent = "Ошибка YouTube API: " + err.message; }
     }
 
     document.getElementById("btnSearchYT").addEventListener("click", searchYouTube);
@@ -1440,12 +1278,7 @@
       const title = document.getElementById("manualTitle").value.trim();
       const url = document.getElementById("manualUrl").value.trim();
       if (!title) return;
-      const v = {
-        id: "manual-" + Date.now(),
-        title, channel: "Добавлено вручную",
-        views: 0, subs: 0, outlier: 1, format: "shorts",
-        url, publishedAt: new Date().toISOString().slice(0, 10)
-      };
+      const v = { id: "manual-" + Date.now(), title, channel: "Добавлено вручную", views: 0, subs: 0, outlier: 1, format: "shorts", url, publishedAt: new Date().toISOString().slice(0, 10) };
       state.videos.unshift(v);
       state.selectedVideo = v;
       document.getElementById("manualTitle").value = "";
@@ -1463,17 +1296,10 @@
       document.getElementById("sidebarModelName").textContent = model;
       const v = state.selectedVideo;
       const thumbEl = document.getElementById("studioSourceThumb");
-      if (!v) {
-        if (thumbEl) thumbEl.classList.add("hidden");
-        return;
-      }
+      if (!v) { if (thumbEl) thumbEl.classList.add("hidden"); return; }
       if (thumbEl) {
-        if (v.thumbnail) {
-          thumbEl.src = v.thumbnail;
-          thumbEl.classList.remove("hidden");
-        } else {
-          thumbEl.classList.add("hidden");
-        }
+        if (v.thumbnail) { thumbEl.src = v.thumbnail; thumbEl.classList.remove("hidden"); }
+        else thumbEl.classList.add("hidden");
       }
       document.getElementById("studioSourceTitle").textContent = v.title;
       document.getElementById("studioOutlierBadge").textContent = `🔥 Outlier ${Number(v.outlier || 1).toFixed(1)}x`;
@@ -1500,10 +1326,7 @@
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.85, response_mime_type: "application/json" }
-        })
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.85, response_mime_type: "application/json" } })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(`HTTP ${res.status} (${model}): ${data?.error?.message || "Ошибка запроса"}`);
@@ -1525,7 +1348,6 @@
             </div>
             <button class="btn btn-indigo btn-sm" onclick="addPackToPlanner()">💾 Добавить в Мой планер</button>
           </div>
-
           <h4 style="margin:12px 0 8px;">T ${titles.length} переработанных названия</h4>
           ${titles.map((t, i) => `
             <div class="option-card ${i === state.selectedTitleIdx ? "selected" : ""}" onclick="selectPackTitle(${i})">
@@ -1537,7 +1359,6 @@
             </div>
           `).join("")}
         </div>
-
         <div class="grid-2">
           <div class="card">
             <h3 style="margin-top:0;">🖼️ Концепция обложки (Thumbnail)</h3>
@@ -1547,7 +1368,6 @@
             </div>
             <div class="muted"><strong>Визуальная композиция:</strong> ${esc(pack.thumbnailIdea || "")}</div>
           </div>
-
           <div class="card">
             <h3 style="margin-top:0;">⚡ Хук и сценарий</h3>
             <div style="background:var(--card-soft);padding:10px 12px;border-radius:12px;margin-bottom:10px;">
@@ -1556,18 +1376,13 @@
             <ul style="margin:0;padding-left:18px;">
               ${(pack.script || []).map(s => `<li style="margin-bottom:5px;font-size:0.9rem;">${esc(s)}</li>`).join("")}
             </ul>
-            ${(pack.materials || []).length ? `
-              <div class="muted mt-12"><strong>Материалы:</strong> ${pack.materials.map(esc).join(", ")}</div>
-            ` : ""}
+            ${(pack.materials || []).length ? `<div class="muted mt-12"><strong>Материалы:</strong> ${pack.materials.map(esc).join(", ")}</div>` : ""}
           </div>
         </div>
       `;
     }
 
-    window.selectPackTitle = function(i) {
-      state.selectedTitleIdx = i;
-      if (state.lastPack) renderPack(state.lastPack);
-    };
+    window.selectPackTitle = function(i) { state.selectedTitleIdx = i; if (state.lastPack) renderPack(state.lastPack); };
 
     window.addPackToPlanner = function() {
       const p = state.lastPack;
@@ -1575,8 +1390,7 @@
       const chosen = p.titles?.[state.selectedTitleIdx];
       const title = typeof chosen === "string" ? chosen : (chosen?.title || state.selectedVideo?.title || "Новый ролик");
       state.projects.unshift({
-        id: "proj-" + Date.now(),
-        title,
+        id: "proj-" + Date.now(), title,
         format: document.getElementById("targetFormat").value,
         date: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
         url: state.selectedVideo?.url || "",
@@ -1602,9 +1416,7 @@
 Ниша и стиль: "${niche}"
 Верни СТРОГО JSON:
 {
-  "titles": [
-    {"title": "вариант заголовка", "trigger": "почему кликнут"}
-  ],
+  "titles": [{"title": "вариант заголовка", "trigger": "почему кликнут"}],
   "thumbnailText": "короткий текст на превью 2-4 слова",
   "thumbnailIdea": "описание визуальной композиции обложки",
   "hook": "цепляющая фраза для первых 3 секунд",
@@ -1650,12 +1462,10 @@
 
     window.quickAddIdea = function(it) {
       state.projects.unshift({
-        id: "proj-" + Date.now(),
-        title: it.title,
+        id: "proj-" + Date.now(), title: it.title,
         format: document.getElementById("ideaFormat").value,
         date: new Date().toISOString().slice(0, 10),
-        url: "",
-        materials: it.materials || [],
+        url: "", materials: it.materials || [],
         checkedStages: [true, false, false, false, false, false]
       });
       saveState();
@@ -1670,10 +1480,7 @@
 
     function renderPlanner() {
       const box = document.getElementById("plannerList");
-      if (!state.projects.length) {
-        box.innerHTML = `<div class="card muted">Пока нет проектов. Добавь из Gemini Студии или нажми «Новый проект».</div>`;
-        return;
-      }
+      if (!state.projects.length) { box.innerHTML = `<div class="card muted">Пока нет проектов. Добавь из Gemini Студии или нажми «Новый проект».</div>`; return; }
       box.innerHTML = state.projects.map(p => {
         p.materials = normalizeMaterials(p.materials);
         if (!Array.isArray(p.checkedStages)) p.checkedStages = [false, false, false, false, false, false];
@@ -1685,12 +1492,10 @@
               <input type="text" style="flex:1;min-width:140px;font-weight:700;padding:7px 10px;" value="${esc(p.format || "Shorts / Reels / TikTok")}" onchange="updateProjectField('${esc(p.id)}', 'format', this.value)" placeholder="Формат" />
               <button class="btn btn-danger btn-sm" onclick="deleteProject('${esc(p.id)}')">Удалить</button>
             </div>
-
             <div>
               <label style="margin-bottom:4px;">Название проекта</label>
               <input type="text" class="video-title" style="padding:8px 10px;" value="${esc(p.title)}" onchange="updateProjectField('${esc(p.id)}', 'title', this.value)" />
             </div>
-
             <div class="grid-2" style="gap:8px;">
               <div>
                 <label style="margin-bottom:4px;">Дата публикации</label>
@@ -1701,12 +1506,10 @@
                 <input type="url" placeholder="https://..." value="${esc(p.url || "")}" onchange="updateProjectField('${esc(p.id)}', 'url', this.value)" />
               </div>
             </div>
-
             <div>
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
               <div class="muted">Готовность: <strong>${pct}%</strong> (${done}/${STAGES.length})</div>
             </div>
-
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;">
               ${STAGES.map((st, idx) => `
                 <label class="checklist-item" style="font-weight:400;margin:0;cursor:pointer;">
@@ -1715,7 +1518,6 @@
                 </label>
               `).join("")}
             </div>
-
             <div style="border-top:1px solid var(--border);padding-top:10px;">
               <div class="muted" style="margin-bottom:6px;"><strong>Материалы (${p.materials.length})</strong></div>
               <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;">
@@ -1732,7 +1534,6 @@
                 <button class="btn btn-soft btn-sm" onclick="addMaterial('${esc(p.id)}')">+</button>
               </div>
             </div>
-
             <div>
               <label style="margin-bottom:4px;">Заметки / сценарий</label>
               <textarea rows="2" placeholder="Идеи по съёмке, тайминги, озвучка..." onchange="updateProjectField('${esc(p.id)}', 'notes', this.value)">${esc(p.notes || "")}</textarea>
@@ -1742,73 +1543,22 @@
       }).join("");
     }
 
-    window.updateProjectField = function(id, field, val) {
-      const p = state.projects.find(x => x.id === id);
-      if (!p) return;
-      p[field] = val;
-      saveState();
-    };
-    window.toggleStage = function(id, idx) {
-      const p = state.projects.find(x => x.id === id);
-      if (!p) return;
-      p.checkedStages[idx] = !p.checkedStages[idx];
-      saveState();
-      renderPlanner();
-    };
-    window.addMaterial = function(id) {
-      const p = state.projects.find(x => x.id === id);
-      const inp = document.getElementById("mat-in-" + id);
-      if (!p || !inp) return;
-      const val = inp.value.trim();
-      if (!val) return;
-      p.materials = normalizeMaterials(p.materials);
-      p.materials.push({ name: val, done: false });
-      inp.value = "";
-      saveState();
-      renderPlanner();
-    };
-    window.toggleMaterial = function(id, idx) {
-      const p = state.projects.find(x => x.id === id);
-      if (!p) return;
-      p.materials = normalizeMaterials(p.materials);
-      if (p.materials[idx]) p.materials[idx].done = !p.materials[idx].done;
-      saveState();
-      renderPlanner();
-    };
-    window.removeMaterial = function(id, idx) {
-      const p = state.projects.find(x => x.id === id);
-      if (!p) return;
-      p.materials = normalizeMaterials(p.materials);
-      p.materials.splice(idx, 1);
-      saveState();
-      renderPlanner();
-    };
-    window.deleteProject = function(id) {
-      state.projects = state.projects.filter(x => x.id !== id);
-      saveState();
-      renderPlanner();
-    };
+    window.updateProjectField = function(id, field, val) { const p = state.projects.find(x => x.id === id); if (!p) return; p[field] = val; saveState(); };
+    window.toggleStage = function(id, idx) { const p = state.projects.find(x => x.id === id); if (!p) return; p.checkedStages[idx] = !p.checkedStages[idx]; saveState(); renderPlanner(); };
+    window.addMaterial = function(id) { const p = state.projects.find(x => x.id === id); const inp = document.getElementById("mat-in-" + id); if (!p || !inp) return; const val = inp.value.trim(); if (!val) return; p.materials = normalizeMaterials(p.materials); p.materials.push({ name: val, done: false }); inp.value = ""; saveState(); renderPlanner(); };
+    window.toggleMaterial = function(id, idx) { const p = state.projects.find(x => x.id === id); if (!p) return; p.materials = normalizeMaterials(p.materials); if (p.materials[idx]) p.materials[idx].done = !p.materials[idx].done; saveState(); renderPlanner(); };
+    window.removeMaterial = function(id, idx) { const p = state.projects.find(x => x.id === id); if (!p) return; p.materials = normalizeMaterials(p.materials); p.materials.splice(idx, 1); saveState(); renderPlanner(); };
+    window.deleteProject = function(id) { state.projects = state.projects.filter(x => x.id !== id); saveState(); renderPlanner(); };
+
     document.getElementById("btnAddEmptyProject").addEventListener("click", () => {
-      state.projects.unshift({
-        id: "proj-" + Date.now(),
-        title: "Новая творческая идея",
-        format: "Shorts / Reels / TikTok",
-        date: new Date().toISOString().slice(0, 10),
-        url: "",
-        notes: "",
-        materials: [],
-        checkedStages: [false, false, false, false, false, false]
-      });
+      state.projects.unshift({ id: "proj-" + Date.now(), title: "Новая творческая идея", format: "Shorts / Reels / TikTok", date: new Date().toISOString().slice(0, 10), url: "", notes: "", materials: [], checkedStages: [false, false, false, false, false, false] });
       saveState();
       renderPlanner();
     });
 
     function renderRefs() {
       const box = document.getElementById("refsList");
-      if (!state.refs.length) {
-        box.innerHTML = `<div class="card muted">Копилка пуста.</div>`;
-        return;
-      }
+      if (!state.refs.length) { box.innerHTML = `<div class="card muted">Копилка пуста.</div>`; return; }
       box.innerHTML = state.refs.map(r => `
         <div class="video-card">
           <div class="row" style="justify-content:space-between;">
@@ -1820,20 +1570,12 @@
         </div>
       `).join("");
     }
-    window.deleteRef = function(id) {
-      state.refs = state.refs.filter(x => x.id !== id);
-      saveState();
-      renderRefs();
-    };
+    window.deleteRef = function(id) { state.refs = state.refs.filter(x => x.id !== id); saveState(); renderRefs(); };
+
     document.getElementById("btnAddRef").addEventListener("click", () => {
       const title = document.getElementById("refTitle").value.trim();
       if (!title) return;
-      state.refs.unshift({
-        id: "ref-" + Date.now(),
-        title,
-        url: document.getElementById("refUrl").value.trim(),
-        tag: document.getElementById("refTag").value.trim() || "Идея"
-      });
+      state.refs.unshift({ id: "ref-" + Date.now(), title, url: document.getElementById("refUrl").value.trim(), tag: document.getElementById("refTag").value.trim() || "Идея" });
       document.getElementById("refTitle").value = "";
       document.getElementById("refUrl").value = "";
       document.getElementById("refTag").value = "";
@@ -1848,6 +1590,7 @@
       document.getElementById("themeSelect").value = state.settings.theme || "auto";
       document.getElementById("langSelect").value = state.settings.lang || "ru";
     }
+
     document.getElementById("btnSaveSettings").addEventListener("click", () => {
       state.settings.ytApiKey = document.getElementById("ytApiKey").value.trim();
       state.settings.geminiApiKey = document.getElementById("geminiApiKey").value.trim();
@@ -1896,13 +1639,10 @@
           saveState();
           renderAll();
           alert("Бэкап успешно импортирован!");
-        } catch {
-          alert("Не удалось прочитать JSON файл.");
-        }
+        } catch { alert("Не удалось прочитать JSON файл."); }
       };
       reader.readAsText(file);
     });
-
 
     function cycleTheme() {
       const cur = state.settings.theme || "auto";
@@ -1933,6 +1673,11 @@
     }
 
     renderAll();
+
+    // Закрытие drawer по Escape (удобно на планшете с клавиатурой)
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeMobileDrawer();
+    });
   </script>
 </body>
 </html>
